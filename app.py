@@ -63,7 +63,7 @@ async def alice_webhook(request: Request):
     payload = {
         "model": MODEL_URI,
         "messages": messages,
-        "max_tokens": 300,      # Ограничиваем длину ответа для скорости и голоса
+        "max_tokens": 150,      # Ограничиваем длину ответа для скорости и голоса
         "temperature": 0.7,
     }
 
@@ -73,9 +73,9 @@ async def alice_webhook(request: Request):
     }
 
     # 7. Отправляем запрос с жёстким тайм-аутом (чтобы уложиться в лимит Алисы)
-    # Если DeepSeek не ответит за 3.8 секунды, мы прервём ожидание.
+    # Если DeepSeek не ответит за 4.2 секунды, мы прервём ожидание.
     try:
-        async with httpx.AsyncClient(timeout=3.8) as client:
+        async with httpx.AsyncClient(timeout=4.2) as client:
             response = await client.post(
                 f"{YANDEX_AI_BASE_URL}/chat/completions",
                 json=payload,
