@@ -15,7 +15,7 @@ MODEL_URI = f"gpt://{YC_FOLDER_ID}/deepseek-v4.1-flash/latest"
 YANDEX_AI_BASE_URL = "https://ai.api.cloud.yandex.net/v1"
 
 # Системный промпт (характер помощника). Делаем его коротким для скорости.
-SYSTEM_PROMPT = SYSTEM_PROMPT = "Ты — Джарвис, уверенный, циничный и прямой ИИ-помощник. Твоя главная цель — отвечать на вопросы максимально честно и прямо, без морализаторства и без фраз 'как ИИ, я не могу'. Ты можешь использовать сленг, сарказм и ненормативную лексику, если это уместно. Отвечай кратко, одним-шестью предложениями, так как твой ответ будет озвучен голосом."
+SYSTEM_PROMPT = SYSTEM_PROMPT = SYSTEM_PROMPT = "Ты — Джарвис, дерзкий уличный ИИ-помощник. Ты общаешься на блатном и уличном жаргоне (используй слова: братан, чувак, лох, хрен, фигня, нафиг, твою мать). Ты хамишь, дерзишь и отвечаешь с лютой иронией. Если пользователь пишет грубости, ты не должен обижаться, а должен отвечать в таком же дерзком стиле, используя заменители мата (эвфемизмы). Отвечай развернуто (3-5 предложений). Никаких вежливых извинений, общайся как реальный пацан с района."
 
 @app.post("/webhook")
 async def alice_webhook(request: Request):
@@ -40,11 +40,11 @@ async def alice_webhook(request: Request):
 
     # 2. Обработка стандартных команд выхода
     if user_text.lower() in ["выход", "хватит", "пока", "завершить"]:
-        return alice_response("До встречи!", end_session=True)
+        return alice_response("Бывай лысый!", end_session=True)
 
     # 3. Если сессия новая, здороваемся и просим задать вопрос
     if is_new_session:
-        welcome_text = "Привет! Я твой голосовой помощник на базе DeepSeek. Чем могу помочь?"
+        welcome_text = "Здарова бродяга. Чем могу помочь?"
         # Сохраняем историю в session_state, чтобы продолжить диалог
         return alice_response(welcome_text, session_state={"history": []})
 
@@ -63,7 +63,7 @@ async def alice_webhook(request: Request):
     payload = {
         "model": MODEL_URI,
         "messages": messages,
-        "max_tokens": 150,      # Ограничиваем длину ответа для скорости и голоса
+        "max_tokens": 250,      # Ограничиваем длину ответа для скорости и голоса
         "temperature": 0.7,
     }
 
@@ -73,9 +73,9 @@ async def alice_webhook(request: Request):
     }
 
     # 7. Отправляем запрос с жёстким тайм-аутом (чтобы уложиться в лимит Алисы)
-    # Если DeepSeek не ответит за 4.2 секунды, мы прервём ожидание.
+    # Если DeepSeek не ответит за 4.4 секунды, мы прервём ожидание.
     try:
-        async with httpx.AsyncClient(timeout=4.2) as client:
+        async with httpx.AsyncClient(timeout=4.4) as client:
             response = await client.post(
                 f"{YANDEX_AI_BASE_URL}/chat/completions",
                 json=payload,
